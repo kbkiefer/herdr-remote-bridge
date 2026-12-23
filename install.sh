@@ -73,11 +73,6 @@ case "$ANSWER" in
      exit 0 ;;
 esac
 
-# Write tools load only when config.json says "enable_write": true AND the service has this variable.
-WRITE_ENV=""
-if grep -Eq '"enable_write"[[:space:]]*:[[:space:]]*true' "$STATE/config.json"; then
-  WRITE_ENV="<key>HERDR_BRIDGE_ENABLE_WRITE</key><string>1</string>"
-fi
 mkdir -p "$HOME/Library/LaunchAgents"
 cat > "$PLIST" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
@@ -88,7 +83,7 @@ cat > "$PLIST" <<PLIST
     <string>$VENV/bin/python</string><string>-m</string><string>herdr_remote_bridge</string><string>serve</string>
   </array>
   <key>WorkingDirectory</key><string>$APP</string>
-  <key>EnvironmentVariables</key><dict><key>PYTHONPATH</key><string>$APP</string><key>HERDR_BRIDGE_STATE</key><string>$STATE</string>$WRITE_ENV</dict>
+  <key>EnvironmentVariables</key><dict><key>PYTHONPATH</key><string>$APP</string><key>HERDR_BRIDGE_STATE</key><string>$STATE</string></dict>
   <key>RunAtLoad</key><true/>
   <key>KeepAlive</key><true/>
   <key>ThrottleInterval</key><integer>10</integer>

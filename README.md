@@ -76,14 +76,21 @@ curl http://127.0.0.1:7431/health
 ### Settings (`~/.local/share/herdr-remote-bridge/config.json`)
 
 See `config.example.json`. After a change, run `./install.sh --service` again to restart the background service.
-You can set `HERDR_BRIDGE_STATE` before running `install.sh` to use another state folder.
+Paths in `projects`, `socket`, `log_files` and `hc` may start with `~`.
+
+**Another state folder.** You can set `HERDR_BRIDGE_STATE` before running `install.sh` to use another folder
+instead of `~/.local/share/herdr-remote-bridge`. The background service then uses it by itself. Everything else in
+this README is written for the default folder: if you use another one, set `HERDR_BRIDGE_STATE` in the same
+terminal before each command (`pair`, `clients`, `allow-box`, `revoke-all`, `./uninstall.sh`) and put your folder
+in place of `~/.local/share/herdr-remote-bridge` in the paths. The double-click `.command` files cannot see a
+setting made in a terminal, so they always use the default folder.
 
 | Setting | Default | Meaning |
 |---|---|---|
 | `public_url` | empty | Your tunnel's `https://` address. Empty means this Mac only. |
 | `port` | 7431 | The local port. The bridge only ever listens on 127.0.0.1. |
 | `hc` | found by install.sh | Path to Herdr's `hc` command. |
-| `enable_write` | false | Turns the write tools on. |
+| `enable_write` | false | Turns the write tools on. This one setting is enough; nothing else needs setting. |
 | `write_approval` | `"every"` | `"every"`: a box before every write. `"risky"`: see below. |
 | `projects` | `{}` | Folders `open_terminal` may use, by name: `{"my-site": "~/Code/my-site"}`. |
 | `protected_terminals` | `[]` | Name patterns of terminals the bridge may never type into or close, like `["prod-*"]`. |
@@ -140,8 +147,8 @@ Existing connections never need pairing again. Turn pairing off early with `pair
 
 ## Turning on write access
 
-1. Set `"enable_write": true` in `config.json`.
-2. Run `./install.sh --service`.
+1. Set `"enable_write": true` in `config.json`. Nothing else needs setting.
+2. Run `./install.sh --service` to restart the bridge with it.
 3. Turn pairing on, remove the connector in Claude and add it again, then choose **Allow read + write** in the box.
 
 Turning write access off later removes write permission from every existing connection for good (at the next
@@ -154,12 +161,23 @@ closing. It names the app, the terminal, what runs there and exactly what would 
 button; no answer within 5 minutes means no. After Allow, the terminal is read again: if it changed (a question
 went away, a shell took over), nothing is sent.
 
-`"write_approval": "risky"` skips the box only when the program in front is a known coding agent itself (Claude
-Code, Codex, Gemini and similar; the list is `KNOWN_AGENTS` in `writes.py`). It still asks when the program in
-front is a shell, python, node, psql, ssh, sudo, an editor, anything unknown or anything it cannot read; when the
-agent is waiting on a question; for `ctrl+c`; and for text starting with `!`, `/exit`, `/quit`, `/logout`,
-`/permissions` or `/approvals`. Everything else is sent at once. The bridge only marks its write tools as risky;
-the chat app decides whether to ask you in the chat, and it may not. **Warning:** in this mode, a wrong or tricked request that does not look risky goes straight to your
+With `"write_approval": "risky"`, these go **without a box**:
+
+- **Opening a new terminal** (a shell, `claude` or `codex`) in one of your `projects` folders. A new shell
+  terminal is then open for the app to use, and typing into a shell always asks (below).
+- **Typing** into a terminal whose program in front is a known coding agent (Claude Code, Codex, Gemini and
+  similar; the list is `KNOWN_AGENTS` in `writes.py`), unless one of the cases below applies.
+- **Closing** a terminal that this app opened itself and that is not busy.
+
+These **still ask**:
+
+- Typing when no coding agent reports its status there, or when the program in front is a shell, python, node,
+  psql, ssh, sudo, an editor, anything unknown or anything the bridge cannot read.
+- Typing when the agent is waiting on a question, keys that include `ctrl+c`, and text starting with `!`,
+  `/exit`, `/quit`, `/logout`, `/permissions` or `/approvals`.
+- Closing a terminal this app did not open (or any terminal after the bridge restarts), or one that is busy.
+
+The bridge only marks its write tools as risky; the chat app decides whether to ask you in the chat, and it may not. **Warning:** in this mode, a wrong or tricked request that does not look risky goes straight to your
 terminal. Only choose it if you accept that.
 
 Whatever the mode, closing a terminal that this app did not open, or one that is busy, always shows the box.
@@ -184,7 +202,12 @@ app, double-click `Turn the Allow box on.command` or run `allow-box on`. `allow-
   `cd ~/.local/share/herdr-remote-bridge/app && ~/.local/share/herdr-remote-bridge/venv/bin/python -m herdr_remote_bridge revoke-all`
 - Read-only again: set `"enable_write": false` and run `./install.sh --service`. Existing connections lose write
   permission for good.
-- Stop the background service: `launchctl bootout gui/$(id -u)/com.herdr-remote-bridge.server`.
+- Stop the background service until the next login:
+  `launchctl bootout gui/$(id -u)/com.herdr-remote-bridge.server`. It starts again when you log in, because its
+  file in `~/Library/LaunchAgents` is still there.
+- Stop it for good: run `./uninstall.sh` (it asks before deleting your settings and sign-ins), or run the
+  `launchctl bootout` line above and then delete
+  `~/Library/LaunchAgents/com.herdr-remote-bridge.server.plist`. `./install.sh --service` turns it on again.
 - Stop your tunnel in its own app or service.
 
 ## Removing it

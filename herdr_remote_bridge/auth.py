@@ -274,8 +274,8 @@ class Provider:
                              'status': 'pending', 'name': clean_app_name(client.client_name) or 'unnamed app',
                              'where': where}
         wants = 'read + write' if WRITE_SCOPE in asked else 'read-only'
-        choices = ('Allow read-only lets it see your agents and terminals. Allow read + write also lets it send '
-                   'type into terminals and open or close terminals.') if self.write_allowed else \
+        choices = ('Allow read-only lets it see your agents and terminals. Allow read + write also lets it type '
+                   'into your terminals, and open and close terminals.') if self.write_allowed else \
             'Allow read-only lets it see your agents and terminals.'
         text = (f'An app named "{clean_app_name(client.client_name) or "unnamed app"}" wants to connect to Herdr ({wants}).\n'
                 f'Sends you back to: {where}\n\n'

@@ -39,3 +39,14 @@ def test_the_old_never_close_name_is_refused_with_the_new_name(tmp_path):
     path.write_text(json.dumps({'never_close': ['prod-*']}))
     with pytest.raises(SystemExit, match='protected_terminals'):
         config.load(path)
+
+
+def test_socket_and_log_files_expand_the_home_folder(tmp_path):
+    cfg = config.load(write(tmp_path, {'socket': '~/herdr/x.sock', 'log_files': {'core': '~/herdr/core.log'}}))
+    home = str(config.Path.home())
+    assert str(cfg.socket) == home+'/herdr/x.sock' and cfg.log_files == {'core': home+'/herdr/core.log'}
+
+
+def test_bad_log_files_stop_the_start(tmp_path):
+    with pytest.raises(SystemExit):
+        config.load(write(tmp_path, {'log_files': ['~/core.log']}))

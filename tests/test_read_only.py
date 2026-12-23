@@ -55,9 +55,14 @@ def test_register_adds_only_read_tools_unless_write_is_on(fake_core, monkeypatch
     assert ('poke' in [n for n, _ in on.tools]) and not [a for n, a in on.tools if n == 'poke'][0].read_only_hint
 
 
-def test_write_flag_needs_config_and_environment(monkeypatch):
-    from herdr_remote_bridge.config import Config
+def test_enable_write_in_the_config_is_enough_and_nothing_else_turns_it_on(monkeypatch, tmp_path):
+    from herdr_remote_bridge.config import Config, load
     monkeypatch.delenv('HERDR_BRIDGE_ENABLE_WRITE', raising=False)
-    assert not Config().write_allowed and not Config(enable_write=True).write_allowed
-    monkeypatch.setenv('HERDR_BRIDGE_ENABLE_WRITE', '1')
     assert not Config().write_allowed and Config(enable_write=True).write_allowed
+    monkeypatch.setenv('HERDR_BRIDGE_ENABLE_WRITE', '1')     # the old second switch no longer turns writes on
+    assert not Config().write_allowed
+    path = tmp_path/'config.json'
+    path.write_text('{"enable_write": true}')
+    assert load(path).write_allowed
+    path.write_text('{"enable_write": "true"}')              # only a real true counts
+    assert not load(path).write_allowed

@@ -1,7 +1,7 @@
 """The tools a remote Claude can call.
 
 Every tool is declared with @read_tool or @write_tool. register() adds read tools always and write
-tools only when write access is on (config "enable_write" plus HERDR_BRIDGE_ENABLE_WRITE=1). Write tools
+tools only when write access is on (config "enable_write": true). Write tools
 also need the caller's token to carry the herdr.write scope. They are marked destructive; the chat app decides
 whether to ask in the chat. The Allow box on this Mac follows the "write_approval" setting (writes.py). Everything that leaves this Mac passes through redact().
 """

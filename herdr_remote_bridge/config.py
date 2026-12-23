@@ -1,7 +1,7 @@
 """Settings, read once at start from ~/.local/share/herdr-remote-bridge/config.json and the environment.
 
-Write tools stay off unless BOTH the config says "enable_write": true AND the environment has
-HERDR_BRIDGE_ENABLE_WRITE=1. Even then each write needs the herdr.write scope. The bridge only marks the write
+Write tools stay off unless the config says "enable_write": true. Even then each write needs the herdr.write scope
+(the owner chose "Allow read + write" when the app signed in). The bridge only marks the write
 tools as risky (destructive); the chat app decides whether to ask in the chat. The Allow box on this Mac follows
 "write_approval".
 """
@@ -56,7 +56,7 @@ class Config:
 
     @property
     def write_allowed(self) -> bool:
-        return self.enable_write and os.environ.get('HERDR_BRIDGE_ENABLE_WRITE') == '1'
+        return self.enable_write is True
 
 
 def load(path: Path | None = None) -> Config:
@@ -66,6 +66,11 @@ def load(path: Path | None = None) -> Config:
     for key in ('socket', 'state_dir'):
         if key in known:
             known[key] = Path(known[key]).expanduser()
+    if 'log_files' in known:
+        logs = known['log_files']
+        if not isinstance(logs, dict) or not all(isinstance(k, str) and isinstance(v, str) for k, v in logs.items()):
+            raise SystemExit('log_files must map names to files, like {"core": "~/.local/state/herdr-core/default/core.log"}')
+        known['log_files'] = {k: str(Path(v).expanduser()) for k, v in logs.items()}
     if 'hc' in known and '/' in str(known['hc']):
         known['hc'] = str(Path(known['hc']).expanduser())
     if known.get('public_url'):
