@@ -1,0 +1,11 @@
+{
+  "public_url": "https://herdr.example.com",
+  "port": 7431,
+  "hc": "/usr/local/bin/hc",
+  "enable_write": false,
+  "write_approval": "every",
+  "projects": {
+    "my-site": "~/Code/my-site"
+  },
+  "protected_terminals": ["prod-*"]
+}
