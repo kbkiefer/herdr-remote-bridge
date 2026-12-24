@@ -57,7 +57,7 @@ its outcome is written to `writes.log` in the state folder.
 ## Setup
 
 ```sh
-git clone <this repository> herdr-remote-bridge
+git clone https://github.com/kbkiefer/herdr-remote-bridge.git
 cd herdr-remote-bridge
 ./install.sh
 ```
@@ -245,4 +245,4 @@ The tests use a fake Herdr socket and invented data; they never touch a real Her
 
 ## License
 
-MIT, see `LICENSE`.
+MIT, see `LICENSE`. Copyright (c) 2026 Kiefer Studio.

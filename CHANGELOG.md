@@ -1,5 +1,9 @@
 # Changelog
 
+## First public release (2026-12-24)
+
+- The license and README credit Kiefer Studio, and the setup steps give this repository's address.
+
 ## Fixes after 0.1.0 (2026-12-22)
 
 - `"enable_write": true` in `config.json` is now enough to turn the write tools on. The second switch (an
