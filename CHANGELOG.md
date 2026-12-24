@@ -3,6 +3,7 @@
 ## First public release (2026-12-24)
 
 - The license and README credit Kiefer Studio, and the setup steps give this repository's address.
+- Seed phrases are hidden on the lines below their label too, without hiding ordinary lines there.
 
 ## Fixes after 0.1.0 (2026-12-22)
 

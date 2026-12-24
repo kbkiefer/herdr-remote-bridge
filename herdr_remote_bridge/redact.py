@@ -50,8 +50,10 @@ PASSWORD_LINE = re.compile(r'(?im)(\bpass(?:word|phrase)\s*[:=]\s*)(?!\[redacted
 ONE_TIME = re.compile(r'(?i)(\b(?:otp|one[- ]time (?:code|password|passcode)|verification code|(?:2fa|mfa|totp) code|'
                       r'security code|login code|backup codes?|recovery codes?)\b(?:\s+is)?\s*[:=]?\s*)'
                       r'((?=[A-Za-z0-9-]*\d)[A-Za-z0-9-]{4,24})\b')
-SEED = re.compile(r'(?im)(\b(?:seed phrase|recovery phrase|secret recovery phrase|mnemonic(?: phrase)?|seed words)'
-                  r'\b(?:\s+is)?\s*[:=]?\s+)([a-z]+(?:\s+[a-z]+){5,}[^\n]*)$')
+SEED_LABEL = r'(\b(?i:seed phrase|recovery phrase|mnemonic(?: phrase)?|seed words)\b(?:[ \t]{1,9}is)?[ \t]{0,9}[:=]?'
+SEED = re.compile(r'(?m)'+SEED_LABEL+r'[ \t]{0,9})(?<=[ \t:=])((?i:[a-z]+(?:[ \t]{1,9}[a-z]+){5})[^\n]*)$')
+# The words on the lines below the label: 12 to 24 short lowercase words that end a line, so ordinary lines stay.
+SEED_BELOW = re.compile(r'(?m)'+SEED_LABEL+r'\s{1,9})([a-z]{3,8}(?:\s{1,9}[a-z]{3,8}){11,23})(?=[ \t]*$)')
 # ?token=...&sig=...
 QUERY = re.compile(r'([?&](?:' + NAMES + r'|sig|signature|code|key|k)=)([^&\s"\'#]+)', re.I)
 # Long random-looking runs: 32+ hex, or 32+ base64-ish with upper, lower and digits.
@@ -69,7 +71,7 @@ def redact(text: str) -> str:
     for pattern in PATTERNS:
         text = pattern.sub(MARK, text)
     text = SCHEME.sub(lambda m: m.group(1)+m.group(2)+MARK, text)
-    for pattern in (PASSWORD_LINE, CURL_USER, MYSQL_P, NETRC, PGPASS, ONE_TIME, SEED):
+    for pattern in (PASSWORD_LINE, CURL_USER, MYSQL_P, NETRC, PGPASS, ONE_TIME, SEED, SEED_BELOW):
         text = pattern.sub(lambda m: m.group(1)+MARK, text)
     text = USERINFO.sub(lambda m: m.group(1)+MARK+m.group(3), text)
     text = QUERY.sub(lambda m: m.group(1)+MARK, text)

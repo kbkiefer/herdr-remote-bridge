@@ -91,3 +91,17 @@ def test_more_secret_shapes_are_removed(text, secret):
 ])
 def test_normal_text_is_left_alone(text):
     assert redact(text) == text
+
+
+def test_a_seed_phrase_label_does_not_eat_the_lines_below_it():
+    text = 'about the mnemonic\nthe quick brown fox jumps over the dog\nnext: run tests'
+    assert redact(text) == text
+
+
+@pytest.mark.parametrize('text', [
+    'Seed phrase:\nabandon ability able about above absent absorb abstract absurd abuse access accident\nnext: run tests',
+    'Recovery phrase\n\nabandon ability able about above absent\nabsorb abstract absurd abuse access accident\nnext: run tests',
+])
+def test_a_seed_phrase_on_the_lines_below_its_label_is_removed(text):
+    out = redact(text)
+    assert 'abandon' not in out and 'accident' not in out and MARK in out and out.endswith('\nnext: run tests')
